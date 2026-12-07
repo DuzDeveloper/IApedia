@@ -68,6 +68,11 @@ Arquitectura recomendada: **Vercel (frontend + API) + Postgres gestionado + Clou
 No hace falta un backend aparte: las rutas de `app/api` se ejecutan como funciones
 serverless en Vercel.
 
+Producción actual: <https://iapedia.vercel.app> (Vercel + Neon + Cloudinary). Vercel
+fuerza HTTPS con un `308` desde `http://` y envía HSTS con `includeSubDomains; preload`.
+Las skills en borrador y las URLs inexistentes devuelven un `404` real (el proxy
+comprueba la publicación antes de renderizar).
+
 1. **Git y GitHub**: `git init`, primer commit y sube el repo. `.env.local` está ignorado.
 2. **Postgres** (obligatorio). Opciones:
    - **Neon** (recomendado para Vercel): usa la URL *pooled* en `DATABASE_URL` y la URL
@@ -79,7 +84,8 @@ serverless en Vercel.
    ```bash
    DATABASE_URL="postgresql://...DIRECTA..." npm run db:deploy
    ```
-   El seed es opcional: carga los datos de ejemplo con `npm run db:seed`.
+   El seed es opcional: carga los datos de ejemplo con `npm run db:seed` en local o
+   `npm run db:seed:prod` contra la base de `.env.production.local`.
 4. **Vercel**: importa el repo. `postinstall` ejecuta `prisma generate` y el build es
    `next build`. Configura las variables de entorno para Production y Preview:
    `DATABASE_URL`, `ADMIN_PASSWORD`, `AUTH_SECRET`, `CLOUDINARY_CLOUD_NAME`,

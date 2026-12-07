@@ -53,3 +53,5 @@ next-env.d.ts
 
 # Backups (base de datos y media)
 /backups
+.env*
+!.env.example

@@ -1,11 +1,44 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { prisma } from "@/lib/db";
 import {
   SESSION_COOKIE,
   verifySessionToken,
 } from "@/lib/auth-token";
 
+async function isSkillPublished(slug: string): Promise<boolean | null> {
+  try {
+    const skill = await prisma.skill.findFirst({
+      where: { slug, status: "PUBLISHED" },
+      select: { id: true },
+    });
+    return Boolean(skill);
+  } catch {
+    // If the database check fails, let the page render and decide.
+    return null;
+  }
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  if (pathname.startsWith("/skill/")) {
+    const slug = decodeURIComponent(pathname.slice("/skill/".length))
+      .split("/")[0]
+      ?.trim();
+    if (slug) {
+      const published = await isSkillPublished(slug);
+      if (published === false) {
+        // Rewrite to a missing route so Next renders the not-found UI with a
+        // real 404 status instead of a streamed soft 404.
+        return NextResponse.rewrite(
+          new URL("/__skill_not_found__", request.url),
+          { status: 404 },
+        );
+      }
+    }
+    return NextResponse.next();
+  }
+
   const secret = process.env.AUTH_SECRET;
   const token = request.cookies.get(SESSION_COOKIE)?.value;
   const authenticated = Boolean(
@@ -38,5 +71,10 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin", "/admin/:path*", "/api/admin/:path*"],
+  matcher: [
+    "/admin",
+    "/admin/:path*",
+    "/api/admin/:path*",
+    "/skill/:path*",
+  ],
 };

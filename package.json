@@ -11,6 +11,7 @@
     "db:migrate": "dotenv -e .env.local -- prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "dotenv -e .env.local -- prisma db seed",
+    "db:seed:prod": "dotenv -e .env.production.local -- prisma db seed",
     "db:studio": "dotenv -e .env.local -- prisma studio",
     "backup": "node scripts/backup.mjs",
     "backup:media": "node scripts/backup.mjs --media",
