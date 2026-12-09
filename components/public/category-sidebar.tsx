@@ -102,9 +102,7 @@ export function CategorySidebar({
   onChange: (next: CategoryFilter) => void;
   counts: Record<string, number>;
 }) {
-  const [expanded, setExpanded] = useState<Set<string>>(
-    () => new Set(categories.map((category) => category.id)),
-  );
+  const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
 
   function toggleExpanded(categoryId: string) {
     setExpanded((current) => {
