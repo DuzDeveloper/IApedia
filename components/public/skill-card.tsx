@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
 import { ExternalLink, Play } from "lucide-react";
 import { buttonStyles } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
@@ -36,9 +39,12 @@ export function SkillCard({
   skill: Skill;
   className?: string;
 }) {
+  const [showAllTags, setShowAllTags] = useState(false);
   const firstMedia = skill.media[0];
   const extra = Math.max(0, skill.media.length - 1);
   const isVideo = firstMedia?.type === "video";
+  const visibleTags = showAllTags ? skill.tags : skill.tags.slice(0, 3);
+  const hiddenTagsCount = Math.max(0, skill.tags.length - 3);
 
   return (
     <article
@@ -89,12 +95,23 @@ export function SkillCard({
         </p>
 
         <div className="mt-auto flex items-end justify-between gap-2 pt-1">
-          <div className="flex min-w-0 flex-wrap gap-1">
-            {skill.tags.slice(0, 3).map((tag) => (
+          <div className="flex min-w-0 flex-wrap items-center gap-1">
+            {visibleTags.map((tag) => (
               <Chip key={tag.id} color={tag.color} title={tag.color}>
                 {tag.name}
               </Chip>
             ))}
+            {hiddenTagsCount > 0 && !showAllTags ? (
+              <button
+                type="button"
+                onClick={() => setShowAllTags(true)}
+                className="inline-flex items-center rounded-retro-sm border border-line bg-panel-alt px-1.5 py-0.5 font-mono text-[10px] uppercase leading-none tracking-wide text-ink hover:bg-panel"
+                aria-label={`Mostrar ${hiddenTagsCount} etiquetas más`}
+                title="Mostrar más etiquetas"
+              >
+                +{hiddenTagsCount}
+              </button>
+            ) : null}
           </div>
           {skill.repoUrl ? (
             <a

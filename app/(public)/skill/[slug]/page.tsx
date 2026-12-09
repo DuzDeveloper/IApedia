@@ -4,10 +4,11 @@ import { notFound } from "next/navigation";
 import {
   ArrowLeft,
   ExternalLink,
-  ImageIcon,
   ShieldAlert,
 } from "lucide-react";
 import { RepoAnalysisButton } from "@/components/public/repo-analysis-button";
+import { SkillGallery } from "@/components/public/skill-gallery";
+import { LinkifyText } from "@/components/public/linkify-text";
 import { buttonStyles } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { Window } from "@/components/ui/window";
@@ -188,7 +189,7 @@ export default async function SkillPage({
   const snykUrl = skill.repoUrl ? getSnykTestUrl(skill.repoUrl) : null;
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-8">
+    <main className="mx-auto w-[90%] max-w-[1600px] py-8">
       <Link
         href="/"
         className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-muted hover:text-ink"
@@ -208,14 +209,16 @@ export default async function SkillPage({
             {skill.name}
           </h1>
 
-          <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted">
-            {skill.shortDescription}
-          </p>
+          <LinkifyText
+            text={skill.shortDescription}
+            className="mt-3 max-w-2xl whitespace-pre-line text-base leading-relaxed text-muted"
+          />
 
           {skill.longDescription ? (
-            <p className="mt-3 max-w-2xl whitespace-pre-line text-sm leading-relaxed text-muted">
-              {skill.longDescription}
-            </p>
+            <LinkifyText
+              text={skill.longDescription}
+              className="mt-3 max-w-2xl whitespace-pre-line text-sm leading-relaxed text-muted"
+            />
           ) : null}
 
           <div className="my-6 h-px w-full bg-line" />
@@ -223,48 +226,17 @@ export default async function SkillPage({
           <h2 className="font-pixel text-[11px] uppercase tracking-wider">
             Galería
           </h2>
-          {skill.media.length === 0 ? (
-            <div className="mt-3 flex aspect-video items-center justify-center rounded-retro border border-dashed border-line bg-panel-alt">
-              <div className="flex flex-col items-center gap-2 text-muted">
-                <ImageIcon className="size-6" />
-                <span className="font-mono text-[9px] uppercase tracking-widest">
-                  sin media todavía
-                </span>
-              </div>
-            </div>
-          ) : (
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              {skill.media.map((media) => (
-                <figure
-                  key={media.id}
-                  className="overflow-hidden rounded-retro border border-line bg-panel-alt"
-                >
-                  {media.type === "VIDEO" ? (
-                    <video
-                      src={media.url}
-                      poster={media.posterUrl ?? undefined}
-                      controls
-                      playsInline
-                      preload="metadata"
-                      className="aspect-video w-full bg-black/40 object-cover"
-                    />
-                  ) : (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={media.thumbUrl ?? media.url}
-                      alt={media.caption ?? skill.name}
-                      className="aspect-video w-full object-cover"
-                    />
-                  )}
-                  {media.caption ? (
-                    <figcaption className="border-t border-line px-2.5 py-1.5 text-xs text-muted">
-                      {media.caption}
-                    </figcaption>
-                  ) : null}
-                </figure>
-              ))}
-            </div>
-          )}
+          <SkillGallery
+            media={skill.media.map((media) => ({
+              id: media.id,
+              type: media.type,
+              url: media.url,
+              thumbUrl: media.thumbUrl,
+              posterUrl: media.posterUrl,
+              caption: media.caption,
+            }))}
+            skillName={skill.name}
+          />
 
           {skill.sections.map((section) => (
             <SectionBlock key={section.id} section={section} />

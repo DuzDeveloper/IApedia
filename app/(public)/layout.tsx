@@ -10,7 +10,7 @@ export default function PublicLayout({
       <SiteHeader />
       <div className="flex-1">{children}</div>
       <footer className="mt-10 border-t border-line bg-panel">
-        <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-2 px-4 py-5 text-center sm:flex-row sm:text-left">
+        <div className="mx-auto flex w-[90%] max-w-[1800px] flex-col items-center justify-between gap-2 py-5 text-center sm:flex-row sm:text-left">
           <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted">
             IApedia — archivo de skills IA
           </p>

@@ -25,10 +25,10 @@ export async function getPublicCatalog(): Promise<{
   try {
     const [categories, skills] = await Promise.all([
       prisma.category.findMany({
-        orderBy: [{ order: "asc" }, { name: "asc" }],
+        orderBy: { name: "asc" },
         include: {
           subcategories: {
-            orderBy: [{ order: "asc" }, { name: "asc" }],
+            orderBy: { name: "asc" },
           },
         },
       }),

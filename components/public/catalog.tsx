@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Search, SearchX } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { ChevronLeft, ChevronRight, Search, SearchX } from "lucide-react";
 import { Input } from "@/components/ui/field";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,8 @@ import {
   type CategoryFilter,
 } from "@/components/public/category-sidebar";
 import { SkillCard } from "@/components/public/skill-card";
+
+const PAGE_SIZE = 16;
 
 export function Catalog({
   categories,
@@ -24,6 +26,7 @@ export function Catalog({
     subcategoryId: null,
   });
   const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
 
   const counts = useMemo(() => {
     const map: Record<string, number> = { all: skills.length };
@@ -56,6 +59,17 @@ export function Catalog({
       return haystack.includes(term);
     });
   }, [skills, filter, query]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [filter.categoryId, filter.subcategoryId, query]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const paged = useMemo(() => {
+    const start = (safePage - 1) * PAGE_SIZE;
+    return filtered.slice(start, start + PAGE_SIZE);
+  }, [filtered, safePage]);
 
   const activeLabel = useMemo(() => {
     if (!filter.categoryId) return "Todos";
@@ -119,11 +133,59 @@ export function Catalog({
             }
           />
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {filtered.map((skill) => (
-              <SkillCard key={skill.id} skill={skill} />
-            ))}
-          </div>
+          <>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {paged.map((skill) => (
+                <SkillCard key={skill.id} skill={skill} />
+              ))}
+            </div>
+
+            {totalPages > 1 ? (
+              <nav
+                className="mt-2 flex items-center justify-center gap-2"
+                aria-label="Paginación"
+              >
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  disabled={safePage === 1}
+                  aria-label="Página anterior"
+                >
+                  <ChevronLeft className="size-4" />
+                </Button>
+                <div className="flex items-center gap-1">
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                    (n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        onClick={() => setPage(n)}
+                        aria-current={n === safePage ? "page" : undefined}
+                        className={[
+                          "min-w-8 rounded-retro-sm border px-2 py-1 font-mono text-[11px] transition-colors",
+                          n === safePage
+                            ? "border-line bg-accent text-accent-ink"
+                            : "border-line bg-panel text-ink hover:bg-panel-alt",
+                        ].join(" ")}
+                      >
+                        {n}
+                      </button>
+                    ),
+                  )}
+                </div>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={safePage === totalPages}
+                  aria-label="Página siguiente"
+                >
+                  <ChevronRight className="size-4" />
+                </Button>
+              </nav>
+            ) : null}
+          </>
         )}
       </section>
     </div>
