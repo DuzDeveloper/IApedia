@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Search, SearchX } from "lucide-react";
-import { Input } from "@/components/ui/field";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { ChevronLeft, ChevronRight, SearchX } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
 import type { Category, Skill } from "@/lib/types";
@@ -21,11 +21,14 @@ export function Catalog({
   categories: Category[];
   skills: Skill[];
 }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [filter, setFilter] = useState<CategoryFilter>({
     categoryId: null,
     subcategoryId: null,
   });
-  const [query, setQuery] = useState("");
+  const query = searchParams.get("q") ?? "";
   const [page, setPage] = useState(1);
 
   const counts = useMemo(() => {
@@ -81,6 +84,15 @@ export function Catalog({
     );
     return sub ? `${category.name} / ${sub.name}` : category.name;
   }, [categories, filter]);
+
+  function clearAll() {
+    setFilter({ categoryId: null, subcategoryId: null });
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("q");
+    params.delete("page");
+    const qs = params.toString();
+    router.replace(`${pathname}${qs ? `?${qs}` : ""}`);
+  }
 
   return (
     <div className="grid gap-6 lg:grid-cols-[248px_minmax(0,1fr)] lg:items-start">
@@ -145,25 +157,13 @@ export function Catalog({
       </aside>
 
       <section className="flex min-w-0 flex-col gap-4">
-        <div className="flex flex-col gap-3 rounded-retro border border-line bg-panel p-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="relative w-full sm:max-w-xs">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
-            <Input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Buscar skill, tag o repo…"
-              className="pl-9"
-              aria-label="Buscar skills"
-            />
-          </div>
-          <div className="flex items-center justify-between gap-3 sm:justify-end">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-muted">
-              {activeLabel}
-            </span>
-            <span className="rounded-retro-sm border border-line bg-panel-alt px-2 py-1 font-mono text-[10px] text-ink">
-              {filtered.length} / {skills.length}
-            </span>
-          </div>
+        <div className="flex items-center justify-between gap-3 rounded-retro border border-line bg-panel p-3">
+          <span className="font-mono text-[10px] uppercase tracking-wider text-muted">
+            {activeLabel}
+          </span>
+          <span className="rounded-retro-sm border border-line bg-panel-alt px-2 py-1 font-mono text-[10px] text-ink">
+            {filtered.length} / {skills.length}
+          </span>
         </div>
 
         {filtered.length === 0 ? (
@@ -172,13 +172,7 @@ export function Catalog({
             title="Sin resultados"
             description="No hay skills que coincidan con la categoría o la búsqueda. Prueba con otro filtro."
             action={
-              <Button
-                size="sm"
-                onClick={() => {
-                  setFilter({ categoryId: null, subcategoryId: null });
-                  setQuery("");
-                }}
-              >
+              <Button size="sm" onClick={clearAll}>
                 Limpiar filtros
               </Button>
             }

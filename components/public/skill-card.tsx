@@ -55,7 +55,7 @@ export function SkillCard({
     >
       <Link
         href={`/skill/${skill.slug}`}
-        className="relative block aspect-[4/3] overflow-hidden border-b border-line bg-panel-alt"
+        className="relative block aspect-[16/10] overflow-hidden border-b border-line bg-panel-alt"
         aria-label={`Ver ${skill.name}`}
       >
         {skill.coverUrl ? (
@@ -84,13 +84,13 @@ export function SkillCard({
 
       <DividerMuesca />
 
-      <div className="flex flex-1 flex-col gap-2.5 px-4 pb-4 pt-1">
+      <div className="flex flex-1 flex-col gap-2 px-4 pb-3 pt-1">
         <h3 className="font-pixel text-[13px] uppercase leading-tight tracking-wide">
           <Link href={`/skill/${skill.slug}`} className="hover:underline">
             {skill.name}
           </Link>
         </h3>
-        <p className="line-clamp-3 text-sm leading-snug text-muted">
+        <p className="line-clamp-2 text-sm leading-snug text-muted">
           {skill.shortDescription}
         </p>
 
