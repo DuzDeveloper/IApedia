@@ -12,7 +12,7 @@ import {
 } from "@/components/public/category-sidebar";
 import { SkillCard } from "@/components/public/skill-card";
 
-const PAGE_SIZE = 15;
+const PAGE_SIZE = 10;
 
 export function Catalog({
   categories,
@@ -84,13 +84,64 @@ export function Catalog({
 
   return (
     <div className="grid gap-6 lg:grid-cols-[248px_minmax(0,1fr)] lg:items-start">
-      <aside className="lg:sticky lg:top-20">
+      <aside className="flex flex-col gap-4 lg:sticky lg:top-20">
         <CategorySidebar
           categories={categories}
           value={filter}
           onChange={setFilter}
           counts={counts}
         />
+
+        {totalPages > 1 ? (
+          <nav
+            className="rounded-retro border border-line bg-panel p-3"
+            aria-label="Paginación"
+          >
+            <p className="mb-2 font-mono text-[9px] uppercase tracking-widest text-muted">
+              Página {safePage} de {totalPages}
+            </p>
+            <div className="flex items-center justify-between gap-2">
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={safePage === 1}
+                aria-label="Página anterior"
+              >
+                <ChevronLeft className="size-4" />
+              </Button>
+              <div className="flex flex-wrap items-center justify-center gap-1">
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                  (n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      onClick={() => setPage(n)}
+                      aria-current={n === safePage ? "page" : undefined}
+                      className={[
+                        "min-w-7 rounded-retro-sm border px-1.5 py-1 font-mono text-[10px] transition-colors",
+                        n === safePage
+                          ? "border-line bg-accent text-accent-ink"
+                          : "border-line bg-panel text-ink hover:bg-panel-alt",
+                      ].join(" ")}
+                    >
+                      {n}
+                    </button>
+                  ),
+                )}
+              </div>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                disabled={safePage === totalPages}
+                aria-label="Página siguiente"
+              >
+                <ChevronRight className="size-4" />
+              </Button>
+            </div>
+          </nav>
+        ) : null}
       </aside>
 
       <section className="flex min-w-0 flex-col gap-4">
@@ -133,59 +184,11 @@ export function Catalog({
             }
           />
         ) : (
-          <>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-              {paged.map((skill) => (
-                <SkillCard key={skill.id} skill={skill} />
-              ))}
-            </div>
-
-            {totalPages > 1 ? (
-              <nav
-                className="mt-2 flex items-center justify-center gap-2"
-                aria-label="Paginación"
-              >
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  disabled={safePage === 1}
-                  aria-label="Página anterior"
-                >
-                  <ChevronLeft className="size-4" />
-                </Button>
-                <div className="flex items-center gap-1">
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map(
-                    (n) => (
-                      <button
-                        key={n}
-                        type="button"
-                        onClick={() => setPage(n)}
-                        aria-current={n === safePage ? "page" : undefined}
-                        className={[
-                          "min-w-8 rounded-retro-sm border px-2 py-1 font-mono text-[11px] transition-colors",
-                          n === safePage
-                            ? "border-line bg-accent text-accent-ink"
-                            : "border-line bg-panel text-ink hover:bg-panel-alt",
-                        ].join(" ")}
-                      >
-                        {n}
-                      </button>
-                    ),
-                  )}
-                </div>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  disabled={safePage === totalPages}
-                  aria-label="Página siguiente"
-                >
-                  <ChevronRight className="size-4" />
-                </Button>
-              </nav>
-            ) : null}
-          </>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            {paged.map((skill) => (
+              <SkillCard key={skill.id} skill={skill} />
+            ))}
+          </div>
         )}
       </section>
     </div>

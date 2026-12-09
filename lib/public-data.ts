@@ -68,6 +68,23 @@ export async function getPublicSkill(slug: string): Promise<PublicSkill | null> 
   }
 }
 
+export async function getPublicCounts(): Promise<{
+  skills: number;
+  categories: number;
+  subcategories: number;
+}> {
+  try {
+    const [skills, categories, subcategories] = await Promise.all([
+      prisma.skill.count({ where: { status: "PUBLISHED" } }),
+      prisma.category.count(),
+      prisma.subcategory.count(),
+    ]);
+    return { skills, categories, subcategories };
+  } catch {
+    return { skills: 0, categories: 0, subcategories: 0 };
+  }
+}
+
 function toTag(tag: {
   id: string;
   name: string;

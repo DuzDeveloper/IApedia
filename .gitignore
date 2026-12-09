@@ -55,3 +55,6 @@ next-env.d.ts
 /backups
 .env*
 !.env.example
+
+# Local agent skill repos
+.opencode/skill-repos/
