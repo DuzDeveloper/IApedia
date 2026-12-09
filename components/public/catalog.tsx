@@ -12,7 +12,7 @@ import {
 } from "@/components/public/category-sidebar";
 import { SkillCard } from "@/components/public/skill-card";
 
-const PAGE_SIZE = 16;
+const PAGE_SIZE = 15;
 
 export function Catalog({
   categories,
